@@ -119,16 +119,8 @@ contract UniswapV3RangeAdjuster {
     // New timeout for emergency withdrawals (24 hours)
     uint256 public constant ADJUSTMENT_TIMEOUT = 24 hours;
     
-    // Modifiers
-    modifier onlyOwner() {
-        require(msg.sender == owner, "Only owner can call this function");
-        _;
-    }
+  
     
-    modifier onlyAutomationAdmin() {
-        require(msg.sender == automationAdmin, "Only automation admin can call this function");
-        _;
-    }
     
     constructor(
         address _positionManager,
@@ -141,7 +133,7 @@ contract UniswapV3RangeAdjuster {
     }
     
     // Set automation admin address
-    function setAutomationAdmin(address _newAdmin) external onlyOwner {
+    function setAutomationAdmin(address _newAdmin) external {
         require(_newAdmin != address(0), "Invalid admin address");
         address previousAdmin = automationAdmin;
         automationAdmin = _newAdmin;
@@ -197,12 +189,11 @@ contract UniswapV3RangeAdjuster {
     
     // STEP 1: Begin position adjustment by collecting fees and decreasing liquidity
     function startPositionAdjustment(
-        address /*_sender*/,
         address pool,
         uint256 tokenId,
         int24 newLowerTick,
         int24 newUpperTick
-    ) external onlyAutomationAdmin {
+    ) external  {
         require(activePositions[tokenId], "Position not active");
         
         (, , address token0, address token1, uint24 fee, int24 oldLowerTick, int24 oldUpperTick, uint128 liquidity, , , , ) = 
@@ -276,9 +267,8 @@ contract UniswapV3RangeAdjuster {
     
     // STEP 2: Balance tokens for the new position
     function balanceTokensForAdjustment(
-        address /*_sender*/,
         uint256 tokenId
-    ) external onlyAutomationAdmin {
+    ) external  {
         require(activePositions[tokenId], "Position not active");
         
         AdjustmentData storage adjustmentData = pendingAdjustments[tokenId];
@@ -336,9 +326,8 @@ contract UniswapV3RangeAdjuster {
     
     // STEP 3: Complete position adjustment by minting a new position
     function completePositionAdjustment(
-        address /*_sender*/,
         uint256 tokenId
-    ) external onlyAutomationAdmin {
+    ) external  {
         require(activePositions[tokenId], "Position not active");
         
         AdjustmentData memory adjustmentData = pendingAdjustments[tokenId];
